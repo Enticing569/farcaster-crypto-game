@@ -3,242 +3,236 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Mining Pro: Real Strategy</title>
+    <title>Crypto Mining Pro: Hardware Manager</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="https://unpkg.com/@farcaster/frame-sdk/dist/index.js"></script>
     <style>
-        .progress-bar { transition: width 0.4s linear; }
+        .progress-bar { transition: width 1s linear; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .card-active { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.05); }
-        .card-inactive { border-color: #ef4444 !important; opacity: 0.7; }
+        .health-low { color: #ef4444; font-weight: bold; }
+        .mining-anim { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
     </style>
 </head>
 <body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-2 font-sans">
 
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
         
-        <div class="flex bg-slate-950/50 p-2 m-4 rounded-2xl border border-slate-800">
-            <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase bg-amber-500 text-slate-900">Майнинг Цех</button>
-            <button onclick="showTab('leaderboard')" id="btn-rank" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase text-slate-500">Рейтинг</button>
+        <div class="p-4 bg-slate-950/80 border-b border-slate-800 flex justify-between items-center">
+            <div>
+                <p class="text-[10px] text-slate-500 uppercase font-black">Ваш счет</p>
+                <p class="text-xl font-black text-emerald-400">$<span id="balance">500.00</span></p>
+            </div>
+            <div class="text-right">
+                <p id="net-profit" class="text-xs font-bold text-slate-400">$0.00/час</p>
+                <p class="text-[9px] uppercase text-slate-600">Net Profit</p>
+            </div>
         </div>
 
-        <div id="farm" class="tab-content active p-6 pt-0 space-y-4">
+        <div class="flex bg-slate-950 p-1 m-4 rounded-xl border border-slate-800">
+            <button onclick="showTab('market')" class="flex-1 py-2 text-[10px] font-black uppercase rounded-lg bg-amber-500 text-slate-900" id="tab-market">Магазин</button>
+            <button onclick="showTab('assets')" class="flex-1 py-2 text-[10px] font-black uppercase text-slate-500" id="tab-assets">Моя ферма</button>
+        </div>
+
+        <div id="market" class="tab-content active p-4 space-y-4">
+            <h2 class="text-[10px] font-black text-slate-500 uppercase mb-2">Доступное оборудование</h2>
             
-            <div class="grid grid-cols-3 gap-2 text-[10px] font-mono">
-                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-center">
-                    <span class="text-amber-500 block">BTC</span>
-                    <span id="rate-btc">$0</span>
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-cyan-400">GPU Rig RTX 4090</span>
+                    <span class="text-xs font-black">$600</span>
                 </div>
-                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-center">
-                    <span class="text-cyan-400 block">ETC</span>
-                    <span id="rate-etc">$0</span>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-center">
-                    <span class="text-pink-500 block">RVN</span>
-                    <span id="rate-rvn">$0</span>
-                </div>
+                <p class="text-[9px] text-slate-500 mb-3">Универсальный (Etchash/KawPow). Средний износ.</p>
+                <button onclick="buyHardware('gpu')" class="w-full bg-slate-800 hover:bg-emerald-600 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">Купить в кредит/наличные</button>
             </div>
 
-            <div class="bg-slate-950 p-5 rounded-3xl border border-slate-800/50 relative overflow-hidden">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <p class="text-[10px] text-slate-500 uppercase font-black">Доступный капитал</p>
-                        <p class="text-2xl font-black text-white">$<span id="balance">0.00</span></p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[10px] text-slate-500 uppercase font-black text-right">Чистая прибыль</p>
-                        <p id="net-profit-val" class="text-sm font-bold text-green-400">+$0.00/час</p>
-                    </div>
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-amber-500">Antminer S19J (SHA-256)</span>
+                    <span class="text-xs font-black">$1,500</span>
                 </div>
-                <div class="mt-4">
-                    <div class="flex justify-between text-[10px] mb-1 uppercase font-bold text-slate-500">
-                        <span>Нагрузка на сеть</span>
-                        <span id="energy-val">100%</span>
-                    </div>
-                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="energy-bar" class="progress-bar bg-cyan-400 h-full" style="width: 100%"></div>
-                    </div>
-                </div>
+                <p class="text-[9px] text-slate-500 mb-3">Только BTC. Высокое потребление, высокая прибыль.</p>
+                <button onclick="buyHardware('asic_sha')" class="w-full bg-slate-800 hover:bg-emerald-600 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">Купить</button>
             </div>
 
-            <div class="space-y-3">
-                <div id="gpu-card" class="bg-slate-950/50 border border-slate-800 p-4 rounded-3xl transition-all">
-                    <div class="flex justify-between items-center mb-3">
-                        <div>
-                            <h3 class="font-black text-xs uppercase tracking-wider text-cyan-400">GPU Rig (Etchash)</h3>
-                            <p class="text-[9px] text-slate-500">Цена: $<span id="gpu-cost">400</span> | Кол-во: <span id="gpu-count">0</span></p>
-                        </div>
-                        <button onclick="togglePower('gpu')" id="gpu-power" class="px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px] uppercase">On</button>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="buy('gpu')" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">+ Купить риг</button>
-                    </div>
-                    <div class="mt-2 text-[9px] flex justify-between text-slate-500 font-mono">
-                        <span>Расход: -$<span id="gpu-opex">0</span>/час</span>
-                        <span>Пул: 1%</span>
-                    </div>
+            <div id="scrypt-card" class="bg-slate-950 p-4 rounded-2xl border border-slate-800 opacity-50">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-blue-400">Antminer L7 (Scrypt)</span>
+                    <span class="text-xs font-black">$2,200</span>
                 </div>
-
-                <div id="asic-card" class="bg-slate-950/50 border border-slate-800 p-4 rounded-3xl transition-all">
-                    <div class="flex justify-between items-center mb-3">
-                        <div>
-                            <h3 class="font-black text-xs uppercase tracking-wider text-amber-500">ASIC S19 (SHA-256)</h3>
-                            <p class="text-[9px] text-slate-500">Цена: $<span id="asic-cost">1500</span> | Кол-во: <span id="asic-count">0</span></p>
-                        </div>
-                        <button onclick="togglePower('asic')" id="asic-power" class="px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px] uppercase">On</button>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="buy('asic')" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">+ Купить ASIC</button>
-                    </div>
-                    <div class="mt-2 text-[9px] flex justify-between text-slate-500 font-mono">
-                        <span>Расход: -$<span id="asic-opex">0</span>/час</span>
-                        <span>Пул: 2%</span>
-                    </div>
-                </div>
+                <p class="text-[9px] text-slate-500 mb-3">Только LTC/DOGE. Профессиональное решение.</p>
+                <button onclick="buyHardware('asic_scrypt')" class="w-full bg-slate-800 hover:bg-emerald-600 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">Купить</button>
             </div>
-            
-            <p class="text-[9px] text-center text-slate-600 uppercase font-bold tracking-widest italic">Внимание: Аренда и свет списываются каждую секунду!</p>
         </div>
 
-        <div id="leaderboard" class="tab-content p-6 pt-0">
-            <h2 class="text-center font-black text-amber-500 uppercase text-sm mb-4 italic">Global Whale Ranking</h2>
-            <div id="leader-list" class="space-y-2 max-h-96 overflow-y-auto text-xs pr-1"></div>
+        <div id="assets" class="tab-content p-4">
+            <h2 class="text-[10px] font-black text-slate-500 uppercase mb-4 text-center">Управление активами</h2>
+            <div id="inventory-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                <p class="text-center text-[10px] text-slate-600 py-10">У вас пока нет оборудования. Купите первый риг в магазине!</p>
+            </div>
         </div>
+
     </div>
 
     <script>
         let state = {
-            balance: 100.00, // Стартовый капитал
-            gpu: 0, asic: 0,
-            gpuOn: true, asicOn: true,
-            energy: 100, fid: 0, username: 'Demo'
+            balance: 500.00,
+            inventory: [], // Список объектов {id, type, algo, health, cost, income_hr, opex_hr}
+            rates: { btc: 67000, ltc: 88.0, etc: 26.5, rvn: 0.02 },
+            lastTick: Date.now()
         };
 
-        let rates = { btc: 65000, etc: 25.40, rvn: 0.02 };
-        
-        // РЕАЛЬНЫЕ ПАРАМЕТРЫ
         const SPECS = {
-            gpu: { 
-                income_hr: 0.08, // доход в долларах в час при базовом курсе
-                opex_hr: 0.04,   // расход на свет/аренду в час
-                cost: 400 
-            },
-            asic: { 
-                income_hr: 0.35, 
-                opex_hr: 0.28, 
-                cost: 1500 
-            }
+            gpu: { name: 'GPU RTX 4090', cost: 600, income: 0.12, opex: 0.05, algos: ['Etchash', 'KawPow'] },
+            asic_sha: { name: 'S19J SHA-256', cost: 1500, income: 0.45, opex: 0.32, algos: ['SHA-256'] },
+            asic_scrypt: { name: 'L7 Scrypt', cost: 2200, income: 0.65, opex: 0.40, algos: ['Scrypt'] }
         };
-
-        function init() {
-            // SDK Farcaster Logic...
-            startCycles();
-            updateUI();
-        }
-
-        function startCycles() {
-            // Основной игровой цикл (1 раз в секунду)
-            setInterval(() => {
-                // 1. Динамические курсы
-                rates.btc += (Math.random() * 20 - 10);
-                rates.etc += (Math.random() * 0.1 - 0.05);
-                
-                // 2. Расчет экономики
-                let totalIncomeSec = 0;
-                let totalOpexSec = 0;
-
-                if (state.gpuOn && state.gpu > 0) {
-                    totalIncomeSec += (state.gpu * (SPECS.gpu.income_hr / 3600)) * (rates.etc / 25.40) * 0.99; // 1% пул
-                    totalOpexSec += (state.gpu * (SPECS.gpu.opex_hr / 3600));
-                }
-
-                if (state.asicOn && state.asic > 0) {
-                    totalIncomeSec += (state.asic * (SPECS.asic.income_hr / 3600)) * (rates.btc / 65000) * 0.98; // 2% пул
-                    totalOpexSec += (state.asic * (SPECS.asic.opex_hr / 3600));
-                }
-
-                // ГЛАВНОЕ: Списание баланса
-                let netSec = totalIncomeSec - totalOpexSec;
-                state.balance += netSec;
-
-                // 3. Энергия (зависит от кол-ва включенного оборудования)
-                let load = (state.gpuOn ? state.gpu * 0.5 : 0) + (state.asicOn ? state.asic * 1.2 : 0);
-                state.energy = Math.max(0, 100 - load);
-
-                updateUI(netSec * 3600);
-            }, 1000);
-        }
-
-        function updateUI(netHr = 0) {
-            document.getElementById('balance').innerText = state.balance.toFixed(2);
-            document.getElementById('rate-btc').innerText = '$' + Math.floor(rates.btc);
-            document.getElementById('rate-etc').innerText = '$' + rates.etc.toFixed(2);
-            
-            document.getElementById('gpu-count').innerText = state.gpu;
-            document.getElementById('asic-count').innerText = state.asic;
-            
-            document.getElementById('gpu-cost').innerText = Math.floor(SPECS.gpu.cost * Math.pow(1.2, state.gpu));
-            document.getElementById('asic-cost').innerText = Math.floor(SPECS.asic.cost * Math.pow(1.2, state.asic));
-
-            document.getElementById('gpu-opex').innerText = (state.gpu * SPECS.gpu.opex_hr).toFixed(2);
-            document.getElementById('asic-opex').innerText = (state.asic * SPECS.asic.opex_hr).toFixed(2);
-
-            // Индикаторы On/Off
-            document.getElementById('gpu-power').innerText = state.gpuOn ? 'On' : 'Off';
-            document.getElementById('gpu-power').className = state.gpuOn ? 'px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px]' : 'px-3 py-1 bg-red-500 text-white rounded-lg font-black text-[10px]';
-            document.getElementById('gpu-card').className = state.gpuOn && state.gpu > 0 ? 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-active' : 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-inactive';
-
-            document.getElementById('asic-power').innerText = state.asicOn ? 'On' : 'Off';
-            document.getElementById('asic-power').className = state.asicOn ? 'px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px]' : 'px-3 py-1 bg-red-500 text-white rounded-lg font-black text-[10px]';
-            document.getElementById('asic-card').className = state.asicOn && state.asic > 0 ? 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-active' : 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-inactive';
-
-            // Профит
-            const profitEl = document.getElementById('net-profit-val');
-            profitEl.innerText = (netHr >= 0 ? '+' : '') + '$' + netHr.toFixed(2) + '/час';
-            profitEl.className = netHr >= 0 ? 'text-sm font-bold text-green-400' : 'text-sm font-bold text-red-400';
-
-            // Энергия
-            document.getElementById('energy-bar').style.width = state.energy + '%';
-            document.getElementById('energy-val').innerText = Math.floor(state.energy) + '%';
-        }
-
-        function togglePower(type) {
-            state[type + 'On'] = !state[type + 'On'];
-            updateUI();
-        }
-
-        function buy(type) {
-            let currentCost = Math.floor(SPECS[type].cost * Math.pow(1.2, state[type]));
-            if (state.balance >= currentCost) {
-                state.balance -= currentCost;
-                state[type]++;
-                updateUI();
-            }
-        }
 
         function showTab(tab) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.getElementById(tab).classList.add('active');
-            if (tab === 'leaderboard') loadTop();
+            
+            // Стили кнопок
+            const isMarket = tab === 'market';
+            document.getElementById('tab-market').className = isMarket ? "flex-1 py-2 text-[10px] font-black uppercase rounded-lg bg-amber-500 text-slate-900" : "flex-1 py-2 text-[10px] font-black uppercase text-slate-500";
+            document.getElementById('tab-assets').className = !isMarket ? "flex-1 py-2 text-[10px] font-black uppercase rounded-lg bg-amber-500 text-slate-900" : "flex-1 py-2 text-[10px] font-black uppercase text-slate-500";
+            
+            if (tab === 'assets') renderInventory();
         }
 
-        async function loadTop() {
-            // Вызов API для топ-100...
-            const list = document.getElementById('leader-list');
-            list.innerHTML = "<p class='text-center opacity-50'>Загрузка китов...</p>";
-            // Имитация для демо:
-            setTimeout(() => {
-                list.innerHTML = Array(10).fill(0).map((_, i) => `
-                <div class="flex justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span>${i+1}. CryptoKing</span>
-                    <span class="text-amber-500 font-bold">$${(10000 / (i+1)).toFixed(2)}</span>
+        function buyHardware(type) {
+            const s = SPECS[type];
+            if (state.balance >= s.cost) {
+                state.balance -= s.cost;
+                state.inventory.push({
+                    id: Date.now(),
+                    type: type,
+                    name: s.name,
+                    algo: s.algos[0],
+                    health: 100,
+                    purchasePrice: s.cost,
+                    on: false
+                });
+                renderInventory();
+                updateUI();
+            } else {
+                alert("Недостаточно средств!");
+            }
+        }
+
+        // Логика износа и майнинга
+        setInterval(() => {
+            let totalNet = 0;
+            state.inventory.forEach(item => {
+                const spec = SPECS[item.type];
+                if (item.on && item.health > 0) {
+                    // Эффективность зависит от здоровья
+                    let efficiency = item.health / 100;
+                    let income = (spec.income / 3600) * efficiency;
+                    let opex = (spec.opex / 3600);
+                    
+                    state.balance += (income - opex);
+                    totalNet += (income - opex);
+                    
+                    // Износ: 0.001% в секунду
+                    item.health = Math.max(0, item.health - 0.001);
+                }
+            });
+
+            if (state.balance < 0) {
+                state.balance = 0;
+                state.inventory.forEach(i => i.on = false); // Отключаем за долги
+            }
+
+            updateUI(totalNet * 3600);
+        }, 1000);
+
+        function renderInventory() {
+            const list = document.getElementById('inventory-list');
+            if (state.inventory.length === 0) {
+                list.innerHTML = `<p class="text-center text-[10px] text-slate-600 py-10">Пусто...</p>`;
+                return;
+            }
+
+            list.innerHTML = state.inventory.map(item => {
+                const sellPrice = (item.purchasePrice * (item.health / 100) * 0.6).toFixed(2);
+                return `
+                <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <p class="text-[10px] font-black ${item.on ? 'text-emerald-400' : 'text-slate-500'} uppercase">${item.name}</p>
+                            <p class="text-[8px] text-slate-500 italic">Алгоритм: ${item.algo}</p>
+                        </div>
+                        <button onclick="toggleItem(${item.id})" class="text-[9px] font-bold px-2 py-1 rounded ${item.on ? 'bg-emerald-500 text-black' : 'bg-slate-700 text-slate-300'}">
+                            ${item.on ? 'RUNNING' : 'STOPPED'}
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mt-2">
+                        <div class="w-2/3">
+                            <p class="text-[8px] text-slate-500 mb-1">Здоровье (Эффективность): ${item.health.toFixed(1)}%</p>
+                            <div class="w-full bg-slate-800 h-1 rounded-full">
+                                <div class="bg-blue-500 h-full rounded-full" style="width: ${item.health}%"></div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[8px] text-slate-500 uppercase">Цена выкупа</p>
+                            <p class="text-[10px] font-bold text-amber-500">$${sellPrice}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 mt-3">
+                        <button onclick="sellItem(${item.id})" class="flex-1 bg-red-900/30 hover:bg-red-900/50 text-red-400 text-[8px] py-1 rounded uppercase font-bold border border-red-900/50">Продать</button>
+                        <button onclick="tradeIn(${item.id})" class="flex-1 bg-blue-900/30 hover:bg-blue-900/50 text-blue-400 text-[8px] py-1 rounded uppercase font-bold border border-blue-900/50">Trade-In (+20% бонус)</button>
+                    </div>
                 </div>
-                `).join('');
-            }, 500);
+                `;
+            }).join('');
         }
 
-        init();
+        function toggleItem(id) {
+            const item = state.inventory.find(i => i.id === id);
+            if (item) item.on = !item.on;
+            renderInventory();
+        }
+
+        function sellItem(id) {
+            const index = state.inventory.findIndex(i => i.id === id);
+            const item = state.inventory[index];
+            const price = item.purchasePrice * (item.health / 100) * 0.6;
+            state.balance += price;
+            state.inventory.splice(index, 1);
+            renderInventory();
+            updateUI();
+        }
+
+        function tradeIn(id) {
+            const index = state.inventory.findIndex(i => i.id === id);
+            const item = state.inventory[index];
+            // При трейд-ине цена выше (0.8 вместо 0.6), но деньги идут только на покупку нового такого же типа со 100% здоровьем
+            const credit = item.purchasePrice * (item.health / 100) * 0.8;
+            const upgradeCost = item.purchasePrice - credit;
+            
+            if (state.balance >= upgradeCost) {
+                state.balance -= upgradeCost;
+                item.health = 100;
+                item.on = false;
+                alert("Обновлено до новой ревизии!");
+            } else {
+                alert(`Нужно ещё $${(upgradeCost - state.balance).toFixed(2)} для обмена`);
+            }
+            renderInventory();
+            updateUI();
+        }
+
+        function updateUI(netHr = 0) {
+            document.getElementById('balance').innerText = state.balance.toFixed(2);
+            const profitEl = document.getElementById('net-profit');
+            profitEl.innerText = (netHr >= 0 ? '+' : '') + '$' + netHr.toFixed(2) + '/час';
+            profitEl.className = netHr >= 0 ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-red-400';
+        }
+
+        updateUI();
     </script>
 </body>
 </html>
