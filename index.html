@@ -3,228 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Farm - Farcaster Frame v2</title>
+    <title>Crypto Tycoon V2</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/@farcaster/frame-sdk/dist/index.js"></script>
+    <style>
+        .progress-bar { transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+    </style>
 </head>
-<body class="bg-slate-900 text-white font-sans antialiased flex justify-center items-center min-h-screen p-4">
+<body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-2">
 
-    <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 space-y-6">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
         
-        <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <div class="flex items-center space-x-3">
-                <img id="user-avatar" src="https://placehold.co/100x100/png?text=?" alt="Avatar" class="w-10 h-10 rounded-full border border-purple-500">
-                <div>
-                    <div id="user-name" class="font-bold text-sm text-purple-400">Загрузка...</div>
-                    <div id="user-fid" class="text-xs text-gray-500">FID: --</div>
-                </div>
-            </div>
-            <div id="sync-status" class="text-[10px] bg-green-900/30 text-green-400 px-2 py-1 rounded border border-green-500/20 uppercase font-bold">
-                Connecting...
-            </div>
+        <div class="flex bg-slate-950/50 p-2 m-4 rounded-2xl border border-slate-800">
+            <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all bg-amber-500 text-slate-900">Ферма</button>
+            <button onclick="showTab('leaderboard')" id="btn-rank" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all text-slate-500">Рейтинг</button>
         </div>
 
-        <div class="text-center py-4 bg-gradient-to-r from-purple-900 to-indigo-900 rounded-xl border border-purple-500/30">
-            <p class="text-xs uppercase tracking-wider text-purple-300 font-bold">Ваш баланс</p>
-            <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-300 mt-1">
-                $<span id="balance">0</span>
-            </h1>
-            <p class="text-xs text-gray-400 mt-1">Доход: +$<span id="income-rate">0</span>/сек</p>
-        </div>
-
-        <button id="click-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-4 rounded-xl text-lg uppercase tracking-wide shadow-lg shadow-amber-500/20 active:scale-95 transition-transform cursor-pointer">
-            ⚡ Майнить Вручную (+$1)
-        </button>
-
-        <div class="space-y-3">
-            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider">Магазин видеокарт</h3>
+        <div id="farm" class="tab-content active p-6 pt-2 space-y-6">
             
-            <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-800">
-                <div>
-                    <h4 class="font-bold text-sm">GPU GTX 1060</h4>
-                    <p class="text-xs text-gray-400">Доход: +$1/сек</p>
-                    <p class="text-xs text-purple-400 font-medium">У вас: <span id="gpu1-count">0</span> шт.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
+                    <p class="text-[10px] text-slate-500 uppercase font-black mb-1">Капитал</p>
+                    <p class="text-2xl font-black text-amber-400 leading-none">$<span id="balance">0</span></p>
                 </div>
-                <button id="buy-gpu1" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg active:scale-95 transition-all">
-                    $<span id="gpu1-cost">10</span>
+                <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
+                    <div class="flex justify-between text-[10px] text-slate-500 uppercase font-black mb-2">
+                        <span>Энергия</span>
+                        <span id="energy-val">100%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                        <div id="energy-bar" class="progress-bar bg-cyan-400 h-full" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center py-4">
+                <button id="click-btn" class="relative w-48 h-48 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full border-[10px] border-slate-900 shadow-[0_0_50px_rgba(245,158,11,0.3)] active:scale-90 active:rotate-3 transition-all cursor-pointer group">
+                    <div class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <span class="text-7xl animate-float">₿</span>
                 </button>
             </div>
 
-            <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-800">
-                <div>
-                    <h4 class="font-bold text-sm">GPU RTX 4090</h4>
-                    <p class="text-xs text-gray-400">Доход: +$10/сек</p>
-                    <p class="text-xs text-purple-400 font-medium">У вас: <span id="gpu2-count">0</span> шт.</p>
+            <div class="flex justify-between px-2 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">
+                <span>Доход: +$<span id="income-rate">0</span>/сек</span>
+                <span id="sync-indicator" class="text-green-500">● Системы онлайн</span>
+            </div>
+
+            <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                <div onclick="buy('gpu1')" class="group w-full flex items-center justify-between bg-slate-950/50 hover:bg-slate-800 border border-slate-800 p-4 rounded-3xl transition-all cursor-pointer">
+                    <div class="text-left">
+                        <p class="font-black text-sm uppercase">Antminer S19</p>
+                        <p class="text-[10px] text-cyan-400">+$1/сек | -0.1 эн/сек</p>
+                        <p class="text-[10px] text-slate-500">В наличии: <span id="gpu1-count" class="text-slate-300">0</span></p>
+                    </div>
+                    <div class="bg-amber-500 text-slate-900 px-4 py-2 rounded-2xl font-black text-sm shadow-lg">
+                        $<span id="gpu1-cost">15</span>
+                    </div>
                 </div>
-                <button id="buy-gpu2" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg active:scale-95 transition-all">
-                    $<span id="gpu2-cost">100</span>
-                </button>
+                <div onclick="buy('gpu2')" class="group w-full flex items-center justify-between bg-slate-950/50 hover:bg-slate-800 border border-slate-800 p-4 rounded-3xl transition-all cursor-pointer">
+                    <div class="text-left">
+                        <p class="font-black text-sm uppercase">Server Farm</p>
+                        <p class="text-[10px] text-purple-400">+$10/сек | -0.5 эн/сек</p>
+                        <p class="text-[10px] text-slate-500">В наличии: <span id="gpu2-count" class="text-slate-300">0</span></p>
+                    </div>
+                    <div class="bg-amber-500 text-slate-900 px-4 py-2 rounded-2xl font-black text-sm shadow-lg">
+                        $<span id="gpu2-cost">150</span>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <div id="leaderboard" class="tab-content p-6 pt-2">
+            <h2 class="text-xl font-black text-center mb-6 italic text-amber-500 uppercase tracking-widest">Top 10 Whales</h2>
+            <div id="leader-list" class="space-y-3">
+                <div class="animate-pulse flex flex-col gap-3">
+                    <div class="h-12 bg-slate-800 rounded-2xl w-full"></div>
+                    <div class="h-12 bg-slate-800 rounded-2xl w-full"></div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        // Состояние игры
-        let playerState = {
-            fid: 0,
-            balance: 0,
-            gpu1: 0,
-            gpu2: 0,
-            username: ""
-        };
-
-        const PRICES = { gpu1: 10, gpu2: 100 };
+        let state = { fid: 0, username: 'Anon', balance: 0, energy: 100, gpu1: 0, gpu2: 0 };
         const INCOME = { gpu1: 1, gpu2: 10 };
+        const COSTS = { gpu1: 15, gpu2: 150 };
 
-        // Элементы UI
-        const elAvatar = document.getElementById('user-avatar');
-        const elName = document.getElementById('user-name');
-        const elFid = document.getElementById('user-fid');
-        const elBalance = document.getElementById('balance');
-        const elIncomeRate = document.getElementById('income-rate');
-        const elGpu1Count = document.getElementById('gpu1-count');
-        const elGpu1Cost = document.getElementById('gpu1-cost');
-        const elGpu2Count = document.getElementById('gpu2-count');
-        const elGpu2Cost = document.getElementById('gpu2-cost');
-        const elStatus = document.getElementById('sync-status');
-
-        // 1. Инициализация Frame SDK
-        async function initFrame() {
+        async function init() {
             try {
                 const context = await window.farcaster.FrameSDK.context;
-                
-                if (context && context.user) {
-                    const user = context.user;
-                    elName.innerText = user.username || `User #${user.fid}`;
-                    elFid.innerText = `FID: ${user.fid}`;
-                    if (user.pfpUrl) elAvatar.src = user.pfpUrl;
-                    
-                    playerState.fid = user.fid;
-                    playerState.username = user.username;
-
-                    elStatus.innerText = "Syncing...";
-                    await syncDataFromCloud(user.fid);
-                } else {
-                    setupDemoUser();
+                if (context?.user) {
+                    state.fid = context.user.fid;
+                    state.username = context.user.username || 'Anon';
+                    await apiSync('GET');
                 }
-
-                // Сообщаем Farcaster, что мы готовы
                 window.farcaster.FrameSDK.actions.ready();
-            } catch (error) {
-                console.error("SDK Error:", error);
-                setupDemoUser();
-            }
-
-            // Запуск таймеров
-            setInterval(gameTick, 1000); // Майнинг раз в сек.
-            setInterval(saveToCloud, 20000); // Автосохранение раз в 20 сек.
-            updateUI();
-        }
-
-        function setupDemoUser() {
-            elName.innerText = "Demo Crypto Guy";
-            elFid.innerText = "FID: Offline";
-            playerState.fid = 999999;
-            elStatus.innerText = "Local Mode";
-        }
-
-        // 2. Синхронизация с облаком (через Vercel API)
-        async function syncDataFromCloud(fid) {
-            try {
-                const response = await fetch('/api/user', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fid, method: 'GET' })
-                });
-                const data = await response.json();
-                
-                // Переносим данные из БД в игру
-                playerState.balance = data.balance || 0;
-                playerState.gpu1 = data.gpu1_count || 0;
-                playerState.gpu2 = data.gpu2_count || 0;
-                
-                elStatus.innerText = "Cloud Sync";
-                updateUI();
-            } catch (e) {
-                console.error("Sync Error:", e);
-                elStatus.innerText = "Offline Mode";
-            }
-        }
-
-        // 3. Сохранение в облако (через Vercel API)
-        async function saveToCloud() {
-            if (playerState.fid === 999999) return;
-            try {
-                await fetch('/api/user', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        fid: playerState.fid, 
-                        method: 'POST', 
-                        data: {
-                            balance: playerState.balance,
-                            gpu1: playerState.gpu1,
-                            gpu2: playerState.gpu2
-                        } 
-                    })
-                });
-                console.log("Progress saved to Cloud");
-            } catch (e) { 
-                console.error("Save failed:", e); 
-            }
-        }
-
-        // 4. Логика игры
-        function getIncomeRate() {
-            return (playerState.gpu1 * INCOME.gpu1) + (playerState.gpu2 * INCOME.gpu2);
-        }
-
-        function updateUI() {
-            elBalance.innerText = Math.floor(playerState.balance);
-            elIncomeRate.innerText = getIncomeRate();
+            } catch(e) { console.log("Local Mode"); }
             
-            const cost1 = Math.floor(PRICES.gpu1 * Math.pow(1.15, playerState.gpu1));
-            const cost2 = Math.floor(PRICES.gpu2 * Math.pow(1.15, playerState.gpu2));
+            // Основной цикл
+            setInterval(() => {
+                let gain = (state.gpu1 * INCOME.gpu1) + (state.gpu2 * INCOME.gpu2);
+                if (state.energy > 0 && gain > 0) {
+                    state.balance += gain;
+                    state.energy = Math.max(0, state.energy - (state.gpu1 * 0.02 + state.gpu2 * 0.1));
+                }
+                state.energy = Math.min(100, state.energy + 0.15); // Реген
+                updateUI();
+            }, 1000);
 
-            elGpu1Count.innerText = playerState.gpu1;
-            elGpu1Cost.innerText = cost1;
-            elGpu2Count.innerText = playerState.gpu2;
-            elGpu2Cost.innerText = cost2;
-        }
-
-        function gameTick() {
-            playerState.balance += getIncomeRate();
+            setInterval(() => apiSync('POST'), 15000);
             updateUI();
         }
 
-        // Обработчики событий
-        document.getElementById('click-btn').addEventListener('click', () => {
-            playerState.balance += 1;
-            updateUI();
-        });
-
-        document.getElementById('buy-gpu1').addEventListener('click', () => {
-            const price = Math.floor(PRICES.gpu1 * Math.pow(1.15, playerState.gpu1));
-            if (playerState.balance >= price) {
-                playerState.balance -= price;
-                playerState.gpu1++;
-                updateUI();
-                saveToCloud();
-            }
-        });
-
-        document.getElementById('buy-gpu2').addEventListener('click', () => {
-            const price = Math.floor(PRICES.gpu2 * Math.pow(1.15, playerState.gpu2));
-            if (playerState.balance >= price) {
-                playerState.balance -= price;
-                playerState.gpu2++;
-                updateUI();
-                saveToCloud();
-            }
-        });
-
-        // Старт
-        initFrame();
-    </script>
-</body>
-</html>
+        async function apiSync(method) {
+            document.getElementById('sync-indicator').innerText = "● Syncing...";
+            try {
+                const res = await fetch('/api/user', {
+                    method: 'POST',
+                    headers
