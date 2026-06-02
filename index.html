@@ -3,42 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Tycoon Pro: Prestige Edition</title>
+    <title>Crypto Tycoon: Real Mining</title>
+    <!-- Подключаем Tailwind для стильного темного интерфейса -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Подключаем официальный SDK Farcaster для работы внутри Frame v2 -->
     <script src="https://unpkg.com/@farcaster/frame-sdk/dist/index.js"></script>
     <style>
+        /* Плавное изменение полосы энергии */
         .progress-bar { transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        /* Переключение вкладок */
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        @keyframes pulse-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-        .animate-pulse-fast { animation: pulse-fast 1s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
     </style>
 </head>
 <body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-2">
 
+    <!-- Главный контейнер приложения -->
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
         
-        <!-- Меню Вкладок -->
+        <!-- Переключатель вкладок (Ферма / Рейтинг) -->
         <div class="flex bg-slate-950/50 p-2 m-4 rounded-2xl border border-slate-800">
-            <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all bg-amber-500 text-slate-900">Ферма</button>
-            <button onclick="showTab('leaderboard')" id="btn-rank" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all text-slate-500">Рейтинг</button>
+            <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all bg-amber-500 text-slate-900 cursor-pointer">Ферма</button>
+            <button onclick="showTab('leaderboard')" id="btn-rank" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all text-slate-500 cursor-pointer">Рейтинг ТОП-100</button>
         </div>
 
         <!-- ВКЛАДКА: ФЕРМА -->
         <div id="farm" class="tab-content active p-6 pt-2 space-y-5">
             
-            <!-- Информационная панель рынка (Крипто-новости) -->
-            <div id="news-box" class="bg-blue-950/40 border border-blue-500/30 rounded-2xl p-3 text-center transition-all">
-                <p class="text-[10px] text-blue-400 font-black uppercase tracking-widest">Рыночный фон</p>
-                <p id="news-text" class="text-xs font-bold text-slate-200 mt-1">На рынке штиль. Биткоин торгуется во флэте.</p>
-            </div>
-
-            <!-- Статистика: Баланс, Энергия, Престиж -->
+            <!-- Панель состояния: Капитал и Энергия -->
             <div class="grid grid-cols-2 gap-3">
-                <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50 relative overflow-hidden">
-                    <p class="text-[10px] text-slate-500 uppercase font-black mb-1">Капитал</p>
-                    <p class="text-xl font-black text-amber-400 leading-none">$<span id="balance">0</span></p>
-                    <p class="text-[9px] text-purple-400 mt-1 font-bold">Множитель престижа: x<span id="prestige-mult">1.0</span></p>
+                <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
+                    <p class="text-[10px] text-slate-500 uppercase font-black mb-1">Ваш Капитал</p>
+                    <!-- Баланс теперь отображает центы -->
+                    <p class="text-xl font-black text-amber-400 leading-none">$<span id="balance">0.00</span></p>
+                    <p class="text-[9px] text-purple-400 mt-1.5 font-bold">Престиж: x<span id="prestige-mult">1.0</span></p>
                 </div>
                 <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
                     <div class="flex justify-between text-[10px] text-slate-500 uppercase font-black mb-2">
@@ -51,99 +49,84 @@
                 </div>
             </div>
 
-            <!-- Главная кнопка Майнинга -->
+            <!-- Большая кнопка ручного майнинга (1 клик = 1 цент) -->
             <div class="flex justify-center py-2">
-                <button id="click-btn" class="relative w-40 h-40 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full border-[10px] border-slate-900 shadow-[0_0_40px_rgba(245,158,11,0.2)] active:scale-90 transition-all cursor-pointer group flex items-center justify-center">
-                    <span class="text-6xl font-black select-none text-slate-900">₿</span>
+                <button id="click-btn" class="relative w-40 h-40 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full border-[10px] border-slate-900 shadow-[0_0_40px_rgba(245,158,11,0.15)] active:scale-90 transition-all cursor-pointer flex items-center justify-center select-none">
+                    <span class="text-5xl font-black text-slate-900">₿</span>
                 </button>
             </div>
 
-            <!-- Экономические показатели -->
+            <!-- Экономическая сводка -->
             <div class="bg-slate-950/40 p-3 rounded-2xl border border-slate-800/50 space-y-1 text-[11px] font-mono text-slate-400">
                 <div class="flex justify-between">
-                    <span>Чистый доход:</span>
-                    <span class="text-green-400 font-bold">+$<span id="income-rate">0</span>/сек</span>
-                </div>
-                <div class="flex justify-between">
-                    <span>Плата за розетку (налог):</span>
-                    <span class="text-red-400">-$<span id="tax-rate">0</span>/сек</span>
+                    <span>Доход в секунду:</span>
+                    <span class="text-green-400 font-bold">+$<span id="income-rate">0.00000</span>/с</span>
                 </div>
                 <div class="flex justify-between text-[10px]">
-                    <span>Статус:</span>
+                    <span>Статус подключения:</span>
                     <span id="sync-indicator" class="text-amber-500">Demo Mode</span>
                 </div>
             </div>
 
-            <!-- Магазин Апгрейдов -->
-            <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
-                <!-- Ферма 1 -->
+            <!-- Магазин реального оборудования -->
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                
+                <!-- Бюджетный Асик -->
                 <div onclick="buy('gpu1')" class="w-full flex items-center justify-between bg-slate-950/50 border border-slate-800 p-3 rounded-2xl cursor-pointer hover:bg-slate-800 transition-colors">
                     <div class="text-left">
-                        <p class="font-black text-xs uppercase">Antminer S19</p>
-                        <p class="text-[9px] text-cyan-400">+$2/с | Налог: -$0.2/с</p>
-                        <p class="text-[9px] text-slate-500">Куплено: <span id="gpu1-count" class="text-slate-300">0</span></p>
+                        <p class="font-black text-xs uppercase">Antminer S19 (Б/У)</p>
+                        <p class="text-[9px] text-cyan-400">+$0.05 в час | Расход энергии: -0.01/с</p>
+                        <p class="text-[9px] text-slate-500">В работе: <span id="gpu1-count" class="text-slate-300">0</span> шт.</p>
                     </div>
                     <div class="bg-amber-500 text-slate-900 px-3 py-1.5 rounded-xl font-black text-xs">
-                        $<span id="gpu1-cost">25</span>
+                        $<span id="gpu1-cost">400</span>
                     </div>
                 </div>
 
-                <!-- Ферма 2 -->
+                <!-- Мощный Асик -->
                 <div onclick="buy('gpu2')" class="w-full flex items-center justify-between bg-slate-950/50 border border-slate-800 p-3 rounded-2xl cursor-pointer hover:bg-slate-800 transition-colors">
                     <div class="text-left">
-                        <p class="font-black text-xs uppercase">GPU Шахта RTX 4090</p>
-                        <p class="text-[9px] text-purple-400">+$25/с | Налог: -$4.0/с</p>
-                        <p class="text-[9px] text-slate-500">Куплено: <span id="gpu2-count" class="text-slate-300">0</span></p>
+                        <p class="font-black text-xs uppercase">Whatsminer M50S</p>
+                        <p class="text-[9px] text-purple-400">+$0.25 в час | Расход энергии: -0.04/с</p>
+                        <p class="text-[9px] text-slate-500">В работе: <span id="gpu2-count" class="text-slate-300">0</span> шт.</p>
                     </div>
                     <div class="bg-amber-500 text-slate-900 px-3 py-1.5 rounded-xl font-black text-xs">
-                        $<span id="gpu2-cost">250</span>
+                        $<span id="gpu2-cost">1500</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Панель Престижа -->
+            <!-- Окно Престижа (появляется при достижении $50,000) -->
             <div id="prestige-box" class="hidden bg-gradient-to-r from-purple-900/40 to-indigo-900/40 border border-purple-500/40 p-3 rounded-2xl text-center space-y-2">
-                <p class="text-xs font-bold text-purple-300">Вы достигли лимита в $100,000!</p>
+                <p class="text-xs font-bold text-purple-300">Вы заработали $50,000 на оборудовании!</p>
                 <button onclick="triggerPrestige()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-black py-2 rounded-xl text-xs uppercase tracking-wider transition-transform active:scale-95 cursor-pointer">
-                    Сбросить прогресс ради бонуса +50% к доходу
+                    Сбросить фермы ради бонуса +50% к доходу навсегда
                 </button>
             </div>
 
         </div>
 
-        <!-- ВКЛАДКА: ТОП -->
+        <!-- ВКЛАДКА: РЕЙТИНГ ТОП-100 (С вертикальным скроллом) -->
         <div id="leaderboard" class="tab-content p-6 pt-2">
-            <h2 class="text-xl font-black text-center mb-6 italic text-amber-500 uppercase">Top 10 Whales</h2>
-            <div id="leader-list" class="space-y-3 text-center text-slate-500">Нажмите "Рейтинг" для загрузки</div>
+            <h2 class="text-xl font-black text-center mb-4 italic text-amber-500 uppercase tracking-widest">Top 100 Whales</h2>
+            <!-- Задали фиксированную высоту h-96 и overflow-y-auto для красивой прокрутки списка -->
+            <div id="leader-list" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-sm text-slate-500">
+                Нажмите на вкладку для загрузки актуального списка лидеров...
+            </div>
         </div>
+
     </div>
 
     <script>
-        // Игровое состояние (добавлены переменные престижа)
-        let state = { 
-            fid: 0, 
-            username: 'Demo User', 
-            balance: 0, 
-            energy: 100, 
-            gpu1: 0, 
-            gpu2: 0,
-            prestigeCount: 0 // Сколько раз сбросили прогресс
+        // Игровой баланс и состояние
+        let state = { fid: 0, username: 'Demo User', balance: 0.00, energy: 100, gpu1: 0, gpu2: 0, prestigeCount: 0 };
+
+        // Реалистичный доход в СЕКУНДУ (доход в час / 3600)
+        const INCOME = { 
+            gpu1: 0.05 / 3600,  // ~$0.00001388 в секунду
+            gpu2: 0.25 / 3600   // ~$0.00006944 в секунду
         };
-
-        // Экономический баланс (усложненный)
-        const INCOME = { gpu1: 2, gpu2: 25 };
-        const TAX = { gpu1: 0.2, gpu2: 4.0 };
-        const COSTS = { gpu1: 25, gpu2: 250 };
-        
-        let marketMultiplier = 1.0; // Влияние новостей крипты
-
-        // Список случайных новостных событий
-        const NEWS_EVENTS = [
-            { text: "Рынок стабилен. Биткоин торгуется во флэте.", mult: 1.0, color: "border-blue-500/30 bg-blue-950/40 text-blue-400" },
-            { text: "🔥 Памп! Крупный фонд закупает крипту! Доход ферм х2!", mult: 2.0, color: "border-green-500/40 bg-green-950/40 text-green-400" },
-            { text: "📉 Дамп! Хакеры взломали крупную биржу. Доход упал на 50%!", mult: 0.5, color: "border-red-500/40 bg-red-950/40 text-red-400" },
-            { text: "⚡ Майнеры нашли уязвимость! Скорость генерации х1.5!", mult: 1.5, color: "border-amber-500/40 bg-amber-950/40 text-amber-400" }
-        ];
+        const COSTS = { gpu1: 400, gpu2: 1500 }; // Реальная базовая стоимость оборудования
 
         async function init() {
             try {
@@ -152,7 +135,7 @@
                     const context = await sdk.context;
                     if (context?.user) {
                         state.fid = context.user.fid;
-                        state.username = context.user.username || 'Anon';
+                        state.username = context.user.username || `FID ${context.user.fid}`;
                         await apiSync('GET');
                     }
                     sdk.actions.ready();
@@ -160,109 +143,74 @@
             } catch(e) { console.log("Demo Mode Active"); }
             
             startLoop();
-            startNewsLoop();
             updateUI();
         }
 
         function startLoop() {
+            // Игровой тик: обсчет пассивного майнинга каждую секунду
             setInterval(() => {
-                // Считаем валовый доход и налог за розетку
-                let rawGain = (state.gpu1 * INCOME.gpu1) + (state.gpu2 * INCOME.gpu2);
-                let currentTax = (state.gpu1 * TAX.gpu1) + (state.gpu2 * TAX.gpu2);
-                
-                // Рассчитываем итоговый множитель (Базовый * Престиж * Новости)
                 let prestigeBonus = 1 + (state.prestigeCount * 0.5);
-                let finalIncome = (rawGain * prestigeBonus * marketMultiplier) - currentTax;
+                let totalGain = (state.gpu1 * INCOME.gpu1 + state.gpu2 * INCOME.gpu2) * prestigeBonus;
 
-                // Начисление при наличии энергии
-                if (state.energy > 0 && finalIncome > 0) {
-                    state.balance += finalIncome;
-                    // Износ энергии зависит от масштаба фермы
-                    state.energy = Math.max(0, state.energy - (state.gpu1 * 0.01 + state.gpu2 * 0.05));
-                } else if (finalIncome < 0) {
-                    // Налог списывается всегда, фермы требуют оплаты!
-                    state.balance = Math.max(0, state.balance + finalIncome);
+                if (state.energy > 0 && totalGain > 0) {
+                    state.balance += totalGain;
+                    // Расход энергии от работающих асиков
+                    state.energy = Math.max(0, state.energy - (state.gpu1 * 0.01 + state.gpu2 * 0.04));
                 }
-
-                // Энергия восстанавливается чуть медленнее
-                state.energy = Math.min(100, state.energy + 0.2);
                 
-                // Проверка доступности Престижа ($100k)
-                const prestigeBox = document.getElementById('prestige-box');
-                if (state.balance >= 100000) {
-                    prestigeBox.classList.remove('hidden');
+                // Естественная регенерация энергии человека
+                state.energy = Math.min(100, state.energy + 0.25);
+                
+                // Кнопка престижа становится доступной при накоплении $50,000
+                if (state.balance >= 50000) {
+                    document.getElementById('prestige-box').classList.remove('hidden');
                 }
 
                 updateUI();
             }, 1000);
 
-            // Автосохранение в Supabase (каждые 15 сек)
+            // Автосохранение данных в базу раз в 15 секунд (только для реальных игроков)
             setInterval(() => { if (state.fid > 0) apiSync('POST'); }, 15000);
         }
 
-        // Цикл обновления новостей (раз в 30 секунд)
-        function startNewsLoop() {
-            setInterval(() => {
-                const randomIndex = Math.floor(Math.random() * NEWS_EVENTS.length);
-                const event = NEWS_EVENTS[randomIndex];
-                
-                marketMultiplier = event.mult;
-                
-                const box = document.getElementById('news-box');
-                const text = document.getElementById('news-text');
-                
-                text.innerText = event.text;
-                box.className = `border rounded-2xl p-3 text-center transition-all ${event.color}`;
-                
-                if(event.mult !== 1.0) {
-                    box.classList.add('animate-pulse-fast');
-                } else {
-                    box.classList.remove('animate-pulse-fast');
-                }
-            }, 30000);
-        }
-
         function updateUI() {
-            document.getElementById('balance').innerText = Math.floor(state.balance).toLocaleString();
+            // Выводим баланс с фиксацией 2 знаков после запятой (центы)
+            document.getElementById('balance').innerText = state.balance.toFixed(2);
             document.getElementById('energy-val').innerText = Math.floor(state.energy) + '%';
             document.getElementById('energy-bar').style.width = state.energy + '%';
             
-            // Множители и статы доходов
             let prestigeBonus = 1 + (state.prestigeCount * 0.5);
             document.getElementById('prestige-mult').innerText = prestigeBonus.toFixed(1);
             
-            let currentIncome = ((state.gpu1 * INCOME.gpu1) + (state.gpu2 * INCOME.gpu2)) * prestigeBonus * marketMultiplier;
-            let currentTax = (state.gpu1 * TAX.gpu1) + (state.gpu2 * TAX.gpu2);
-            
-            document.getElementById('income-rate').innerText = Math.floor(currentIncome);
-            document.getElementById('tax-rate').innerText = currentTax.toFixed(1);
+            // Выводим доход в секунду с высокой точностью, чтобы было видно движение цифр
+            let totalIncomePerSecond = (state.gpu1 * INCOME.gpu1 + state.gpu2 * INCOME.gpu2) * prestigeBonus;
+            document.getElementById('income-rate').innerText = totalIncomePerSecond.toFixed(5);
 
-            // Обновление стоимости карточек (увеличен шаг прогрессии x1.35)
+            // Цены растут на 30% за каждый следующий купленный аппарат
             document.getElementById('gpu1-count').innerText = state.gpu1;
-            document.getElementById('gpu1-cost').innerText = Math.floor(COSTS.gpu1 * Math.pow(1.35, state.gpu1)).toLocaleString();
+            document.getElementById('gpu1-cost').innerText = Math.floor(COSTS.gpu1 * Math.pow(1.30, state.gpu1)).toLocaleString();
             
             document.getElementById('gpu2-count').innerText = state.gpu2;
-            document.getElementById('gpu2-cost').innerText = Math.floor(COSTS.gpu2 * Math.pow(1.35, state.gpu2)).toLocaleString();
+            document.getElementById('gpu2-cost').innerText = Math.floor(COSTS.gpu2 * Math.pow(1.30, state.gpu2)).toLocaleString();
             
-            // Цвет бара энергии
             const bar = document.getElementById('energy-bar');
             if (state.energy < 25) bar.className = "progress-bar bg-red-500 h-full";
             else bar.className = "progress-bar bg-cyan-400 h-full";
         }
 
-        // Клики теперь тоже зависят от престижа
+        // Ручной клик: теперь приносит ровно 1 цент ($0.01)
         document.getElementById('click-btn').onclick = (e) => {
             e.preventDefault();
-            if (state.energy >= 1.5) {
-                let clickPower = 1 * (1 + state.prestigeCount * 0.5);
-                state.balance += clickPower;
-                state.energy -= 1.5; 
+            if (state.energy >= 1.0) {
+                let prestigeBonus = 1 + (state.prestigeCount * 0.5);
+                state.balance += 0.01 * prestigeBonus; // Клик тоже усиливается престижем
+                state.energy -= 1.0; 
                 updateUI();
             }
         };
 
         function buy(type) {
-            let cost = Math.floor(COSTS[type] * Math.pow(1.35, state[type]));
+            let cost = Math.floor(COSTS[type] * Math.pow(1.30, state[type]));
             if (state.balance >= cost) {
                 state.balance -= cost;
                 state[type]++;
@@ -271,23 +219,20 @@
             }
         }
 
-        // Активация Престижа
         function triggerPrestige() {
-            if (state.balance >= 100000) {
+            if (state.balance >= 50000) {
                 state.balance = 0;
                 state.gpu1 = 0;
                 state.gpu2 = 0;
                 state.energy = 100;
-                state.prestigeCount++; // Повышаем уровень престижа
-                
+                state.prestigeCount++;
                 document.getElementById('prestige-box').classList.add('hidden');
                 updateUI();
                 if (state.fid > 0) apiSync('POST');
-                alert("🎉 Вы продали свою компанию! Начат новый цикл с бонусом +50% к скорости майнинга!");
+                alert("🚀 Прогресс сброшен! Теперь ваше производство работает на 50% эффективнее!");
             }
         }
 
-        // Синхронизация с бэкендом (Включает отправку prestigeCount)
         async function apiSync(method) {
             if (state.fid === 0) return;
             try {
@@ -298,25 +243,20 @@
                         method, 
                         fid: state.fid, 
                         username: state.username, 
-                        data: {
-                            balance: state.balance,
-                            gpu1: state.gpu1,
-                            gpu2: state.gpu2,
-                            prestige: state.prestigeCount // Сохраняем престиж
-                        } 
+                        data: { balance: state.balance, gpu1: state.gpu1, gpu2: state.gpu2, prestige: state.prestigeCount } 
                     })
                 });
                 const d = await res.json();
                 if (method === 'GET' && d) {
-                    state.balance = d.balance || 0;
+                    state.balance = d.balance || 0.00;
                     state.gpu1 = d.gpu1_count || 0;
                     state.gpu2 = d.gpu2_count || 0;
-                    state.prestigeCount = d.prestige_level || 0; // Считываем престиж из БД
+                    state.prestigeCount = d.prestige_level || 0;
                 }
-                document.getElementById('sync-indicator').innerText = "● Online";
+                document.getElementById('sync-indicator').innerText = "● Свежие данные в облаке";
                 document.getElementById('sync-indicator').className = "text-green-500";
             } catch(e) { 
-                document.getElementById('sync-indicator').innerText = "● Sync Error";
+                document.getElementById('sync-indicator').innerText = "● Ошибка соединения";
                 document.getElementById('sync-indicator').className = "text-red-500";
             }
         }
@@ -325,13 +265,14 @@
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.getElementById(tab).classList.add('active');
             const isFarm = tab === 'farm';
-            document.getElementById('btn-farm').className = isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900" : "flex-1 py-2 text-slate-500";
-            document.getElementById('btn-rank').className = !isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900" : "flex-1 py-2 text-slate-500";
+            document.getElementById('btn-farm').className = isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900 cursor-pointer" : "flex-1 py-2 text-slate-500 cursor-pointer";
+            document.getElementById('btn-rank').className = !isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900 cursor-pointer" : "flex-1 py-2 text-slate-500 cursor-pointer";
             if (tab === 'leaderboard') loadTop();
         }
 
         async function loadTop() {
             const list = document.getElementById('leader-list');
+            list.innerHTML = "<div class='text-center py-4 animate-pulse'>Запрос к базе данных...</div>";
             try {
                 const res = await fetch('/api/user', {
                     method: 'POST',
@@ -339,13 +280,18 @@
                     body: JSON.stringify({ method: 'GET_LEADERBOARD' })
                 });
                 const top = await res.json();
+                
+                // Формируем строки для таблицы ТОП-100 скролла
                 list.innerHTML = top.map((p, i) => `
-                    <div class="flex items-center justify-between bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
-                        <span class="text-sm font-bold">${i+1}. ${p.username}</span>
-                        <span class="text-amber-500 font-black">$${Math.floor(p.balance).toLocaleString()}</span>
+                    <div class="flex items-center justify-between bg-slate-950/40 p-3 rounded-2xl border border-slate-800/80 ${p.fid == state.fid ? 'border-amber-500 bg-amber-500/5' : ''}">
+                        <div class="flex items-center gap-3">
+                            <span class="font-black text-xs text-slate-600 w-6 text-center">${i+1}</span>
+                            <span class="font-bold text-xs text-slate-300">${p.username}</span>
+                        </div>
+                        <span class="text-amber-400 font-black text-xs">$${Number(p.balance).toFixed(2)}</span>
                     </div>
                 `).join('');
-            } catch(e) { list.innerHTML = "Error loading stats"; }
+            } catch(e) { list.innerHTML = "<div class='text-center text-red-500 py-4'>Не удалось загрузить таблицу лидеров</div>"; }
         }
 
         window.onload = init;
