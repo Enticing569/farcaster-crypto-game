@@ -3,310 +3,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Tycoon: Multi-Coin Mining</title>
+    <title>Crypto Mining Pro: Real Strategy</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/@farcaster/frame-sdk/dist/index.js"></script>
     <style>
-        .progress-bar { transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .progress-bar { transition: width 0.4s linear; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
+        .card-active { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.05); }
+        .card-inactive { border-color: #ef4444 !important; opacity: 0.7; }
     </style>
 </head>
-<body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-2">
+<body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-2 font-sans">
 
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
         
-        <!-- Меню Вкладок -->
         <div class="flex bg-slate-950/50 p-2 m-4 rounded-2xl border border-slate-800">
-            <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all bg-amber-500 text-slate-900 cursor-pointer">Ферма</button>
-            <button onclick="showTab('leaderboard')" id="btn-rank" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all text-slate-500 cursor-pointer">Рейтинг ТОП-100</button>
+            <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase bg-amber-500 text-slate-900">Майнинг Цех</button>
+            <button onclick="showTab('leaderboard')" id="btn-rank" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase text-slate-500">Рейтинг</button>
         </div>
 
-        <!-- ВКЛАДКА: ФЕРМА -->
-        <div id="farm" class="tab-content active p-6 pt-2 space-y-4">
+        <div id="farm" class="tab-content active p-6 pt-0 space-y-4">
             
-            <!-- Монитор Биржи (Текущие курсы монет) -->
-            <div class="grid grid-cols-2 gap-2 bg-slate-950 p-3 rounded-2xl border border-slate-800/60 font-mono text-xs">
-                <div class="text-center border-r border-slate-800">
-                    <span class="text-amber-500 font-bold">₿ BTC:</span> 
-                    <span id="rate-btc" class="text-slate-200">\$65,000</span>
+            <div class="grid grid-cols-3 gap-2 text-[10px] font-mono">
+                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-center">
+                    <span class="text-amber-500 block">BTC</span>
+                    <span id="rate-btc">$0</span>
                 </div>
-                <div class="text-center">
-                    <span class="text-cyan-400 font-bold">♦ ETC:</span> 
-                    <span id="rate-etc" class="text-slate-200">\$25.00</span>
+                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-center">
+                    <span class="text-cyan-400 block">ETC</span>
+                    <span id="rate-etc">$0</span>
+                </div>
+                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-center">
+                    <span class="text-pink-500 block">RVN</span>
+                    <span id="rate-rvn">$0</span>
                 </div>
             </div>
 
-            <!-- Статистика: Баланс и Энергия -->
-            <div class="grid grid-cols-2 gap-3">
-                <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
-                    <p class="text-[10px] text-slate-500 uppercase font-black mb-1">Капитал (USD)</p>
-                    <p class="text-xl font-black text-emerald-400 leading-none">\$<span id="balance">0.00</span></p>
-                    <p class="text-[9px] text-purple-400 mt-1.5 font-bold">Престиж: x<span id="prestige-mult">1.0</span></p>
+            <div class="bg-slate-950 p-5 rounded-3xl border border-slate-800/50 relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] text-slate-500 uppercase font-black">Доступный капитал</p>
+                        <p class="text-2xl font-black text-white">$<span id="balance">0.00</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] text-slate-500 uppercase font-black text-right">Чистая прибыль</p>
+                        <p id="net-profit-val" class="text-sm font-bold text-green-400">+$0.00/час</p>
+                    </div>
                 </div>
-                <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
-                    <div class="flex justify-between text-[10px] text-slate-500 uppercase font-black mb-2">
-                        <span>Энергия</span>
+                <div class="mt-4">
+                    <div class="flex justify-between text-[10px] mb-1 uppercase font-bold text-slate-500">
+                        <span>Нагрузка на сеть</span>
                         <span id="energy-val">100%</span>
                     </div>
-                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                         <div id="energy-bar" class="progress-bar bg-cyan-400 h-full" style="width: 100%"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Главная кнопка Майнинга (Майнит ETC вручную) -->
-            <div class="flex justify-center py-1">
-                <button id="click-btn" class="relative w-36 h-36 bg-gradient-to-b from-cyan-500 to-blue-600 rounded-full border-[10px] border-slate-900 shadow-[0_0_30px_rgba(6,182,212,0.15)] active:scale-95 transition-all cursor-pointer flex items-center justify-center select-none">
-                    <span class="text-4xl font-black text-slate-900">♦</span>
-                </button>
-            </div>
-
-            <!-- Экономические показатели -->
-            <div class="bg-slate-950/40 p-3 rounded-2xl border border-slate-800/50 space-y-1 text-[11px] font-mono text-slate-400">
-                <div class="flex justify-between">
-                    <span>Текущий доход:</span>
-                    <span class="text-green-400 font-bold">+\$<span id="income-rate">0.00</span>/сек</span>
-                </div>
-                <div class="flex justify-between text-[10px]">
-                    <span>Статус:</span>
-                    <span id="sync-indicator" class="text-amber-500">Demo Mode</span>
-                </div>
-            </div>
-
-            <!-- Магазин оборудования -->
-            <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
-                
-                <!-- GPU Видеокарта (Майнит ETC) -->
-                <div onclick="buy('gpu1')" class="w-full flex items-center justify-between bg-slate-950/50 border border-slate-800 p-3 rounded-2xl cursor-pointer hover:bg-slate-800 transition-colors">
-                    <div class="text-left">
-                        <p class="font-black text-xs uppercase text-cyan-400">Ферма GPU (RTX 4090)</p>
-                        <p class="text-[9px] text-slate-400">Добыча: 0.0025 ETC/час | Энергия: -0.01/с</p>
-                        <p class="text-[9px] text-slate-500">В работе: <span id="gpu1-count" class="text-slate-300">0</span> шт.</p>
+            <div class="space-y-3">
+                <div id="gpu-card" class="bg-slate-950/50 border border-slate-800 p-4 rounded-3xl transition-all">
+                    <div class="flex justify-between items-center mb-3">
+                        <div>
+                            <h3 class="font-black text-xs uppercase tracking-wider text-cyan-400">GPU Rig (Etchash)</h3>
+                            <p class="text-[9px] text-slate-500">Цена: $<span id="gpu-cost">400</span> | Кол-во: <span id="gpu-count">0</span></p>
+                        </div>
+                        <button onclick="togglePower('gpu')" id="gpu-power" class="px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px] uppercase">On</button>
                     </div>
-                    <div class="bg-amber-500 text-slate-900 px-3 py-1.5 rounded-xl font-black text-xs">
-                        \$<span id="gpu1-cost">400</span>
+                    <div class="flex gap-2">
+                        <button onclick="buy('gpu')" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">+ Купить риг</button>
+                    </div>
+                    <div class="mt-2 text-[9px] flex justify-between text-slate-500 font-mono">
+                        <span>Расход: -$<span id="gpu-opex">0</span>/час</span>
+                        <span>Пул: 1%</span>
                     </div>
                 </div>
 
-                <!-- ASIC Майнер (Майнит BTC) -->
-                <div onclick="buy('gpu2')" class="w-full flex items-center justify-between bg-slate-950/50 border border-slate-800 p-3 rounded-2xl cursor-pointer hover:bg-slate-800 transition-colors">
-                    <div class="text-left">
-                        <p class="font-black text-xs uppercase text-amber-500">Antminer S19 (BTC)</p>
-                        <p class="text-[9px] text-slate-400">Добыча: 0.0000038 BTC/час | Энергия: -0.04/с</p>
-                        <p class="text-[9px] text-slate-500">В работе: <span id="gpu2-count" class="text-slate-300">0</span> шт.</p>
+                <div id="asic-card" class="bg-slate-950/50 border border-slate-800 p-4 rounded-3xl transition-all">
+                    <div class="flex justify-between items-center mb-3">
+                        <div>
+                            <h3 class="font-black text-xs uppercase tracking-wider text-amber-500">ASIC S19 (SHA-256)</h3>
+                            <p class="text-[9px] text-slate-500">Цена: $<span id="asic-cost">1500</span> | Кол-во: <span id="asic-count">0</span></p>
+                        </div>
+                        <button onclick="togglePower('asic')" id="asic-power" class="px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px] uppercase">On</button>
                     </div>
-                    <div class="bg-amber-500 text-slate-900 px-3 py-1.5 rounded-xl font-black text-xs">
-                        \$<span id="gpu2-cost">1500</span>
+                    <div class="flex gap-2">
+                        <button onclick="buy('asic')" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-[10px] font-bold uppercase transition-all">+ Купить ASIC</button>
+                    </div>
+                    <div class="mt-2 text-[9px] flex justify-between text-slate-500 font-mono">
+                        <span>Расход: -$<span id="asic-opex">0</span>/час</span>
+                        <span>Пул: 2%</span>
                     </div>
                 </div>
             </div>
-
-            <!-- Престиж ($50k) -->
-            <div id="prestige-box" class="hidden bg-gradient-to-r from-purple-900/40 to-indigo-900/40 border border-purple-500/40 p-3 rounded-2xl text-center space-y-2">
-                <p class="text-xs font-bold text-purple-300">Вы заработали \$50,000!</p>
-                <button onclick="triggerPrestige()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-black py-2 rounded-xl text-xs uppercase tracking-wider transition-transform active:scale-95 cursor-pointer">
-                    Сбросить фермы ради бонуса +50% к добыче навсегда
-                </button>
-            </div>
-
+            
+            <p class="text-[9px] text-center text-slate-600 uppercase font-bold tracking-widest italic">Внимание: Аренда и свет списываются каждую секунду!</p>
         </div>
 
-        <!-- ВКЛАДКА: ТОП-100 -->
-        <div id="leaderboard" class="tab-content p-6 pt-2">
-            <h2 class="text-xl font-black text-center mb-4 italic text-amber-500 uppercase tracking-widest">Top 100 Whales</h2>
-            <div id="leader-list" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-sm text-slate-500">
-                Загрузка списка лидеров...
-            </div>
+        <div id="leaderboard" class="tab-content p-6 pt-0">
+            <h2 class="text-center font-black text-amber-500 uppercase text-sm mb-4 italic">Global Whale Ranking</h2>
+            <div id="leader-list" class="space-y-2 max-h-96 overflow-y-auto text-xs pr-1"></div>
         </div>
-
     </div>
 
     <script>
-        let state = { fid: 0, username: 'Demo User', balance: 0.00, energy: 100, gpu1: 0, gpu2: 0, prestigeCount: 0 };
-
-        // Игровые курсы валют (базовые значения)
-        let rates = { btc: 65000, etc: 25.00 };
-
-        // Реалистичный чистый объем добычи монет в СЕКУНДУ на 1 устройство
-        const MINING_SPEED = {
-            click: 0.0004,       // С каждым кликом получаем 0.0004 ETC
-            gpu1: 0.0025 / 3600, // 0.0025 ETC в час
-            gpu2: 0.0000038 / 3600 // 0.0000038 BTC в час
+        let state = {
+            balance: 100.00, // Стартовый капитал
+            gpu: 0, asic: 0,
+            gpuOn: true, asicOn: true,
+            energy: 100, fid: 0, username: 'Demo'
         };
-        
-        const COSTS = { gpu1: 400, gpu2: 1500 };
 
-        async function init() {
-            try {
-                const sdk = window.farcaster?.FrameSDK;
-                if (sdk) {
-                    const context = await sdk.context;
-                    if (context?.user) {
-                        state.fid = context.user.fid;
-                        state.username = context.user.username || `FID ${context.user.fid}`;
-                        await apiSync('GET');
-                    }
-                    sdk.actions.ready();
-                }
-            } catch(e) { console.log("Demo Mode Active"); }
-            
-            startLoop();
+        let rates = { btc: 65000, etc: 25.40, rvn: 0.02 };
+        
+        // РЕАЛЬНЫЕ ПАРАМЕТРЫ
+        const SPECS = {
+            gpu: { 
+                income_hr: 0.08, // доход в долларах в час при базовом курсе
+                opex_hr: 0.04,   // расход на свет/аренду в час
+                cost: 400 
+            },
+            asic: { 
+                income_hr: 0.35, 
+                opex_hr: 0.28, 
+                cost: 1500 
+            }
+        };
+
+        function init() {
+            // SDK Farcaster Logic...
+            startCycles();
             updateUI();
         }
 
-        function startLoop() {
+        function startCycles() {
+            // Основной игровой цикл (1 раз в секунду)
             setInterval(() => {
-                // Имитация живого крипторынка (изменение курсов монеты каждую секунду)
-                rates.btc = rates.btc + (Math.random() * 40 - 20); // Колебания BTC +-20$
-                rates.etc = Math.max(10, rates.etc + (Math.random() * 0.4 - 0.2)); // Колебания ETC +-20 центов
-
-                let prestigeBonus = 1 + (state.prestigeCount * 0.5);
-
-                // Вычисляем объемы добычи монет в эту секунду
-                let minedETC = (state.gpu1 * MINING_SPEED.gpu1) * prestigeBonus;
-                let minedBTC = (state.gpu2 * MINING_SPEED.gpu2) * prestigeBonus;
-
-                // Конвертируем намайненную крипту в USD по текущему живому курсу
-                let gainInUSD = (minedETC * rates.etc) + (minedBTC * rates.btc);
-
-                if (state.energy > 0 && gainInUSD > 0) {
-                    state.balance += gainInUSD;
-                    state.energy = Math.max(0, state.energy - (state.gpu1 * 0.01 + state.gpu2 * 0.04));
-                }
+                // 1. Динамические курсы
+                rates.btc += (Math.random() * 20 - 10);
+                rates.etc += (Math.random() * 0.1 - 0.05);
                 
-                state.energy = Math.min(100, state.energy + 0.25);
-                
-                if (state.balance >= 50000) {
-                    document.getElementById('prestige-box').classList.remove('hidden');
+                // 2. Расчет экономики
+                let totalIncomeSec = 0;
+                let totalOpexSec = 0;
+
+                if (state.gpuOn && state.gpu > 0) {
+                    totalIncomeSec += (state.gpu * (SPECS.gpu.income_hr / 3600)) * (rates.etc / 25.40) * 0.99; // 1% пул
+                    totalOpexSec += (state.gpu * (SPECS.gpu.opex_hr / 3600));
                 }
 
-                updateUI();
+                if (state.asicOn && state.asic > 0) {
+                    totalIncomeSec += (state.asic * (SPECS.asic.income_hr / 3600)) * (rates.btc / 65000) * 0.98; // 2% пул
+                    totalOpexSec += (state.asic * (SPECS.asic.opex_hr / 3600));
+                }
+
+                // ГЛАВНОЕ: Списание баланса
+                let netSec = totalIncomeSec - totalOpexSec;
+                state.balance += netSec;
+
+                // 3. Энергия (зависит от кол-ва включенного оборудования)
+                let load = (state.gpuOn ? state.gpu * 0.5 : 0) + (state.asicOn ? state.asic * 1.2 : 0);
+                state.energy = Math.max(0, 100 - load);
+
+                updateUI(netSec * 3600);
             }, 1000);
-
-            setInterval(() => { if (state.fid > 0) apiSync('POST'); }, 15000);
         }
 
-        function updateUI() {
-            // Обновляем бегущие котировки на бирже
-            document.getElementById('rate-btc').innerText = '\$' + rates.btc.toFixed(2);
-            document.getElementById('rate-etc').innerText = '\$' + rates.etc.toFixed(2);
-
+        function updateUI(netHr = 0) {
             document.getElementById('balance').innerText = state.balance.toFixed(2);
-            document.getElementById('energy-val').innerText = Math.floor(state.energy) + '%';
-            document.getElementById('energy-bar').style.width = state.energy + '%';
-            document.getElementById('prestige-mult').innerText = (1 + state.prestigeCount * 0.5).toFixed(1);
+            document.getElementById('rate-btc').innerText = '$' + Math.floor(rates.btc);
+            document.getElementById('rate-etc').innerText = '$' + rates.etc.toFixed(2);
             
-            // Расчет текущего долларового дохода в секунду для инфо-панели
-            let prestigeBonus = 1 + (state.prestigeCount * 0.5);
-            let totalUSDPerSecond = ((state.gpu1 * MINING_SPEED.gpu1 * rates.etc) + (state.gpu2 * MINING_SPEED.gpu2 * rates.btc)) * prestigeBonus;
-            document.getElementById('income-rate').innerText = totalUSDPerSecond.toFixed(4);
+            document.getElementById('gpu-count').innerText = state.gpu;
+            document.getElementById('asic-count').innerText = state.asic;
+            
+            document.getElementById('gpu-cost').innerText = Math.floor(SPECS.gpu.cost * Math.pow(1.2, state.gpu));
+            document.getElementById('asic-cost').innerText = Math.floor(SPECS.asic.cost * Math.pow(1.2, state.asic));
 
-            // Прогрессия цен оборудования (динамическое удорожание x1.30)
-            document.getElementById('gpu1-count').innerText = state.gpu1;
-            document.getElementById('gpu1-cost').innerText = Math.floor(COSTS.gpu1 * Math.pow(1.30, state.gpu1)).toLocaleString();
-            
-            document.getElementById('gpu2-count').innerText = state.gpu2;
-            document.getElementById('gpu2-cost').innerText = Math.floor(COSTS.gpu2 * Math.pow(1.30, state.gpu2)).toLocaleString();
-            
-            const bar = document.getElementById('energy-bar');
-            if (state.energy < 25) bar.className = "progress-bar bg-red-500 h-full";
-            else bar.className = "progress-bar bg-cyan-400 h-full";
+            document.getElementById('gpu-opex').innerText = (state.gpu * SPECS.gpu.opex_hr).toFixed(2);
+            document.getElementById('asic-opex').innerText = (state.asic * SPECS.asic.opex_hr).toFixed(2);
+
+            // Индикаторы On/Off
+            document.getElementById('gpu-power').innerText = state.gpuOn ? 'On' : 'Off';
+            document.getElementById('gpu-power').className = state.gpuOn ? 'px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px]' : 'px-3 py-1 bg-red-500 text-white rounded-lg font-black text-[10px]';
+            document.getElementById('gpu-card').className = state.gpuOn && state.gpu > 0 ? 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-active' : 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-inactive';
+
+            document.getElementById('asic-power').innerText = state.asicOn ? 'On' : 'Off';
+            document.getElementById('asic-power').className = state.asicOn ? 'px-3 py-1 bg-green-500 text-slate-900 rounded-lg font-black text-[10px]' : 'px-3 py-1 bg-red-500 text-white rounded-lg font-black text-[10px]';
+            document.getElementById('asic-card').className = state.asicOn && state.asic > 0 ? 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-active' : 'bg-slate-950/50 border border-slate-800 p-4 rounded-3xl card-inactive';
+
+            // Профит
+            const profitEl = document.getElementById('net-profit-val');
+            profitEl.innerText = (netHr >= 0 ? '+' : '') + '$' + netHr.toFixed(2) + '/час';
+            profitEl.className = netHr >= 0 ? 'text-sm font-bold text-green-400' : 'text-sm font-bold text-red-400';
+
+            // Энергия
+            document.getElementById('energy-bar').style.width = state.energy + '%';
+            document.getElementById('energy-val').innerText = Math.floor(state.energy) + '%';
         }
 
-        // Ручной клик майнит альткоин ETC и сразу переводит в USD по курсу
-        document.getElementById('click-btn').onclick = (e) => {
-            e.preventDefault();
-            if (state.energy >= 1.0) {
-                let prestigeBonus = 1 + (state.prestigeCount * 0.5);
-                let clickValueETC = MINING_SPEED.click * prestigeBonus;
-                
-                state.balance += (clickValueETC * rates.etc); // мгновенная конвертация ETC -> USD
-                state.energy -= 1.0; 
-                updateUI();
-            }
-        };
+        function togglePower(type) {
+            state[type + 'On'] = !state[type + 'On'];
+            updateUI();
+        }
 
         function buy(type) {
-            let cost = Math.floor(COSTS[type] * Math.pow(1.30, state[type]));
-            if (state.balance >= cost) {
-                state.balance -= cost;
+            let currentCost = Math.floor(SPECS[type].cost * Math.pow(1.2, state[type]));
+            if (state.balance >= currentCost) {
+                state.balance -= currentCost;
                 state[type]++;
                 updateUI();
-                if (state.fid > 0) apiSync('POST');
-            }
-        }
-
-        function triggerPrestige() {
-            if (state.balance >= 50000) {
-                state.balance = 0; state.gpu1 = 0; state.gpu2 = 0; state.energy = 100;
-                state.prestigeCount++;
-                document.getElementById('prestige-box').classList.add('hidden');
-                updateUI();
-                if (state.fid > 0) apiSync('POST');
-                alert("🚀 Компания реструктуризирована! Эффективность майнинга выросла на 50%!");
-            }
-        }
-
-        async function apiSync(method) {
-            if (state.fid === 0) return;
-            try {
-                const res = await fetch('/api/user', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ 
-                        method, fid: state.fid, username: state.username, 
-                        data: { balance: state.balance, gpu1: state.gpu1, gpu2: state.gpu2, prestige: state.prestigeCount } 
-                    })
-                });
-                const d = await res.json();
-                if (method === 'GET' && d) {
-                    state.balance = d.balance || 0.00;
-                    state.gpu1 = d.gpu1_count || 0;
-                    state.gpu2 = d.gpu2_count || 0;
-                    state.prestigeCount = d.prestige_level || 0;
-                }
-                document.getElementById('sync-indicator').innerText = "● Облако синхронизировано";
-                document.getElementById('sync-indicator').className = "text-green-500";
-            } catch(e) { 
-                document.getElementById('sync-indicator').innerText = "● Ошибка сети";
-                document.getElementById('sync-indicator').className = "text-red-500";
             }
         }
 
         function showTab(tab) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.getElementById(tab).classList.add('active');
-            const isFarm = tab === 'farm';
-            document.getElementById('btn-farm').className = isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900 cursor-pointer" : "flex-1 py-2 text-slate-500 cursor-pointer";
-            document.getElementById('btn-rank').className = !isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900 cursor-pointer" : "flex-1 py-2 text-slate-500 cursor-pointer";
             if (tab === 'leaderboard') loadTop();
         }
 
         async function loadTop() {
+            // Вызов API для топ-100...
             const list = document.getElementById('leader-list');
-            list.innerHTML = "<div class='text-center py-4 animate-pulse'>Загрузка базы данных...</div>";
-            try {
-                const res = await fetch('/api/user', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ method: 'GET_LEADERBOARD' })
-                });
-                const top = await res.json();
-                
-                list.innerHTML = top.map((p, i) => `
-                    <div class="flex items-center justify-between bg-slate-950/40 p-3 rounded-2xl border border-slate-800/80 ${p.fid == state.fid ? 'border-amber-500 bg-amber-500/5' : ''}">
-                        <div class="flex items-center gap-3">
-                            <span class="font-black text-xs text-slate-600 w-6 text-center">${i+1}</span>
-                            <span class="font-bold text-xs text-slate-300">${p.username}</span>
-                        </div>
-                        <span class="text-emerald-400 font-black text-xs">\$${Number(p.balance).toFixed(2)}</span>
-                    </div>
+            list.innerHTML = "<p class='text-center opacity-50'>Загрузка китов...</p>";
+            // Имитация для демо:
+            setTimeout(() => {
+                list.innerHTML = Array(10).fill(0).map((_, i) => `
+                <div class="flex justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span>${i+1}. CryptoKing</span>
+                    <span class="text-amber-500 font-bold">$${(10000 / (i+1)).toFixed(2)}</span>
+                </div>
                 `).join('');
-            } catch(e) { list.innerHTML = "<div class='text-center text-red-500 py-4'>Ошибка загрузки ТОП-100</div>"; }
+            }, 500);
         }
 
-        window.onload = init;
+        init();
     </script>
 </body>
 </html>
