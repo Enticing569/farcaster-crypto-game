@@ -1,0 +1,34 @@
+async function syncDataFromCloud(fid) {
+    try {
+        const response = await fetch('/api/user', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fid, method: 'GET' })
+        });
+        const data = await response.json();
+        
+        playerState.balance = data.balance;
+        playerState.gpu1 = data.gpu1_count;
+        playerState.gpu2 = data.gpu2_count;
+        elStatus.innerText = "Cloud Sync (Vercel)";
+        updateUI();
+    } catch (e) {
+        elStatus.innerText = "Sync Error";
+    }
+}
+
+async function saveToCloud() {
+    if (playerState.fid === 999999) return;
+    try {
+        await fetch('/api/user', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                fid: playerState.fid, 
+                method: 'POST', 
+                data: playerState 
+            })
+        });
+        console.log("Saved via Vercel");
+    } catch (e) { console.error("Cloud save failed"); }
+}
