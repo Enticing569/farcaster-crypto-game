@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Tycoon V2</title>
+    <title>Crypto Tycoon V2 - Fixed</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/@farcaster/frame-sdk/dist/index.js"></script>
     <style>
@@ -16,7 +16,7 @@
 </head>
 <body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-2">
 
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
         
         <div class="flex bg-slate-950/50 p-2 m-4 rounded-2xl border border-slate-800">
             <button onclick="showTab('farm')" id="btn-farm" class="flex-1 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all bg-amber-500 text-slate-900">Ферма</button>
@@ -24,7 +24,6 @@
         </div>
 
         <div id="farm" class="tab-content active p-6 pt-2 space-y-6">
-            
             <div class="grid grid-cols-2 gap-3">
                 <div class="bg-slate-950 p-4 rounded-3xl border border-slate-800/50">
                     <p class="text-[10px] text-slate-500 uppercase font-black mb-1">Капитал</p>
@@ -42,87 +41,173 @@
             </div>
 
             <div class="flex justify-center py-4">
-                <button id="click-btn" class="relative w-48 h-48 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full border-[10px] border-slate-900 shadow-[0_0_50px_rgba(245,158,11,0.3)] active:scale-90 active:rotate-3 transition-all cursor-pointer group">
-                    <div class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <button id="click-btn" class="relative w-48 h-48 bg-gradient-to-b from-amber-400 to-amber-600 rounded-full border-[10px] border-slate-900 shadow-[0_0_50px_rgba(245,158,11,0.3)] active:scale-90 transition-all cursor-pointer group">
                     <span class="text-7xl animate-float">₿</span>
                 </button>
             </div>
 
-            <div class="flex justify-between px-2 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">
-                <span>Доход: +$<span id="income-rate">0</span>/сек</span>
-                <span id="sync-indicator" class="text-green-500">● Системы онлайн</span>
+            <div class="flex justify-between px-2 text-[11px] font-bold text-slate-500 uppercase">
+                <span>Доход: +$<span id="income-rate">0</span>/с</span>
+                <span id="sync-indicator" class="text-amber-500 italic">Demo Mode</span>
             </div>
 
-            <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
-                <div onclick="buy('gpu1')" class="group w-full flex items-center justify-between bg-slate-950/50 hover:bg-slate-800 border border-slate-800 p-4 rounded-3xl transition-all cursor-pointer">
+            <div class="space-y-3">
+                <div onclick="buy('gpu1')" class="w-full flex items-center justify-between bg-slate-950/50 border border-slate-800 p-4 rounded-3xl cursor-pointer hover:bg-slate-800">
                     <div class="text-left">
                         <p class="font-black text-sm uppercase">Antminer S19</p>
-                        <p class="text-[10px] text-cyan-400">+$1/сек | -0.1 эн/сек</p>
-                        <p class="text-[10px] text-slate-500">В наличии: <span id="gpu1-count" class="text-slate-300">0</span></p>
+                        <p class="text-[10px] text-cyan-400">+$1/с | -0.02 эн/с</p>
+                        <p class="text-[10px] text-slate-500">У вас: <span id="gpu1-count">0</span></p>
                     </div>
-                    <div class="bg-amber-500 text-slate-900 px-4 py-2 rounded-2xl font-black text-sm shadow-lg">
+                    <div class="bg-amber-500 text-slate-900 px-4 py-2 rounded-2xl font-black text-sm">
                         $<span id="gpu1-cost">15</span>
-                    </div>
-                </div>
-                <div onclick="buy('gpu2')" class="group w-full flex items-center justify-between bg-slate-950/50 hover:bg-slate-800 border border-slate-800 p-4 rounded-3xl transition-all cursor-pointer">
-                    <div class="text-left">
-                        <p class="font-black text-sm uppercase">Server Farm</p>
-                        <p class="text-[10px] text-purple-400">+$10/сек | -0.5 эн/сек</p>
-                        <p class="text-[10px] text-slate-500">В наличии: <span id="gpu2-count" class="text-slate-300">0</span></p>
-                    </div>
-                    <div class="bg-amber-500 text-slate-900 px-4 py-2 rounded-2xl font-black text-sm shadow-lg">
-                        $<span id="gpu2-cost">150</span>
                     </div>
                 </div>
             </div>
         </div>
 
         <div id="leaderboard" class="tab-content p-6 pt-2">
-            <h2 class="text-xl font-black text-center mb-6 italic text-amber-500 uppercase tracking-widest">Top 10 Whales</h2>
-            <div id="leader-list" class="space-y-3">
-                <div class="animate-pulse flex flex-col gap-3">
-                    <div class="h-12 bg-slate-800 rounded-2xl w-full"></div>
-                    <div class="h-12 bg-slate-800 rounded-2xl w-full"></div>
-                </div>
-            </div>
+            <h2 class="text-xl font-black text-center mb-6 italic text-amber-500 uppercase">Top 10 Whales</h2>
+            <div id="leader-list" class="space-y-3 text-center text-slate-500">Нажмите "Рейтинг" для загрузки</div>
         </div>
-
     </div>
 
     <script>
-        let state = { fid: 0, username: 'Anon', balance: 0, energy: 100, gpu1: 0, gpu2: 0 };
+        // Начальное состояние
+        let state = { fid: 0, username: 'Demo User', balance: 0, energy: 100, gpu1: 0, gpu2: 0 };
         const INCOME = { gpu1: 1, gpu2: 10 };
         const COSTS = { gpu1: 15, gpu2: 150 };
 
         async function init() {
+            console.log("Initializing...");
             try {
-                const context = await window.farcaster.FrameSDK.context;
-                if (context?.user) {
-                    state.fid = context.user.fid;
-                    state.username = context.user.username || 'Anon';
-                    await apiSync('GET');
+                // Пытаемся подключиться к SDK
+                const sdk = window.farcaster?.FrameSDK;
+                if (sdk) {
+                    const context = await sdk.context;
+                    if (context?.user) {
+                        state.fid = context.user.fid;
+                        state.username = context.user.username || 'Anon';
+                        await apiSync('GET');
+                    } else {
+                        console.log("No user context, staying in demo");
+                    }
+                    sdk.actions.ready();
                 }
-                window.farcaster.FrameSDK.actions.ready();
-            } catch(e) { console.log("Local Mode"); }
+            } catch(e) { 
+                console.log("SDK error, demo mode active"); 
+            }
             
-            // Основной цикл
-            setInterval(() => {
-                let gain = (state.gpu1 * INCOME.gpu1) + (state.gpu2 * INCOME.gpu2);
-                if (state.energy > 0 && gain > 0) {
-                    state.balance += gain;
-                    state.energy = Math.max(0, state.energy - (state.gpu1 * 0.02 + state.gpu2 * 0.1));
-                }
-                state.energy = Math.min(100, state.energy + 0.15); // Реген
-                updateUI();
-            }, 1000);
-
-            setInterval(() => apiSync('POST'), 15000);
+            // Запуск игрового цикла
+            startLoop();
             updateUI();
         }
 
+        function startLoop() {
+            setInterval(() => {
+                // Пассивный доход
+                let gain = (state.gpu1 * INCOME.gpu1) + (state.gpu2 * INCOME.gpu2);
+                if (state.energy > 0 && gain > 0) {
+                    state.balance += gain;
+                    // Расход энергии от ферм
+                    state.energy = Math.max(0, state.energy - (state.gpu1 * 0.02 + state.gpu2 * 0.1));
+                }
+                // Регенерация
+                state.energy = Math.min(100, state.energy + 0.2);
+                updateUI();
+            }, 1000);
+
+            // Автосохранение только если есть FID
+            setInterval(() => {
+                if (state.fid > 0) apiSync('POST');
+            }, 15000);
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = Math.floor(state.balance).toLocaleString();
+            document.getElementById('energy-val').innerText = Math.floor(state.energy) + '%';
+            document.getElementById('energy-bar').style.width = state.energy + '%';
+            document.getElementById('gpu1-count').innerText = state.gpu1;
+            document.getElementById('income-rate').innerText = (state.gpu1 * INCOME.gpu1 + state.gpu2 * INCOME.gpu2);
+            document.getElementById('gpu1-cost').innerText = Math.floor(COSTS.gpu1 * Math.pow(1.25, state.gpu1));
+            
+            const bar = document.getElementById('energy-bar');
+            if (state.energy < 20) bar.className = "progress-bar bg-red-500 h-full";
+            else bar.className = "progress-bar bg-cyan-400 h-full";
+        }
+
+        // ИСПРАВЛЕННЫЙ КЛИК
+        document.getElementById('click-btn').onclick = (e) => {
+            e.preventDefault();
+            console.log("Click! Current energy:", state.energy);
+            if (state.energy >= 1) {
+                state.balance += 1;
+                state.energy -= 1; // Уменьшил расход на клик для теста
+                updateUI();
+            } else {
+                console.log("Not enough energy");
+            }
+        };
+
+        function buy(type) {
+            let cost = Math.floor(COSTS[type] * Math.pow(1.25, state[type]));
+            if (state.balance >= cost) {
+                state.balance -= cost;
+                state[type]++;
+                updateUI();
+                if (state.fid > 0) apiSync('POST');
+            }
+        }
+
         async function apiSync(method) {
-            document.getElementById('sync-indicator').innerText = "● Syncing...";
+            if (state.fid === 0) return;
             try {
                 const res = await fetch('/api/user', {
                     method: 'POST',
-                    headers
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ method, fid: state.fid, username: state.username, data: state })
+                });
+                const d = await res.json();
+                if (method === 'GET' && d) {
+                    state.balance = d.balance || 0;
+                    state.gpu1 = d.gpu1_count || 0;
+                    state.gpu2 = d.gpu2_count || 0;
+                }
+                document.getElementById('sync-indicator').innerText = "● Online";
+                document.getElementById('sync-indicator').className = "text-green-500";
+            } catch(e) { 
+                document.getElementById('sync-indicator').innerText = "● Sync Error";
+            }
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            const isFarm = tab === 'farm';
+            document.getElementById('btn-farm').className = isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900" : "flex-1 py-2 text-slate-500";
+            document.getElementById('btn-rank').className = !isFarm ? "flex-1 py-2 rounded-xl font-bold text-xs bg-amber-500 text-slate-900" : "flex-1 py-2 text-slate-500";
+            if (tab === 'leaderboard') loadTop();
+        }
+
+        async function loadTop() {
+            const list = document.getElementById('leader-list');
+            try {
+                const res = await fetch('/api/user', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ method: 'GET_LEADERBOARD' })
+                });
+                const top = await res.json();
+                list.innerHTML = top.map((p, i) => `
+                    <div class="flex items-center justify-between bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <span class="text-sm font-bold">${i+1}. ${p.username}</span>
+                        <span class="text-amber-500 font-black">$${Math.floor(p.balance).toLocaleString()}</span>
+                    </div>
+                `).join('');
+            } catch(e) { list.innerHTML = "Error loading stats"; }
+        }
+
+        // Запуск при загрузке страницы
+        window.onload = init;
+    </script>
+</body>
+</html>
