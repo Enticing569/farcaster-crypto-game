@@ -1,34 +1,230 @@
-async function syncDataFromCloud(fid) {
-    try {
-        const response = await fetch('/api/user', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fid, method: 'GET' })
-        });
-        const data = await response.json();
-        
-        playerState.balance = data.balance;
-        playerState.gpu1 = data.gpu1_count;
-        playerState.gpu2 = data.gpu2_count;
-        elStatus.innerText = "Cloud Sync (Vercel)";
-        updateUI();
-    } catch (e) {
-        elStatus.innerText = "Sync Error";
-    }
-}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Farm - Farcaster Frame v2</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/@farcaster/frame-sdk/dist/index.js"></script>
+</head>
+<body class="bg-slate-900 text-white font-sans antialiased flex justify-center items-center min-h-screen p-4">
 
-async function saveToCloud() {
-    if (playerState.fid === 999999) return;
-    try {
-        await fetch('/api/user', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                fid: playerState.fid, 
-                method: 'POST', 
-                data: playerState 
-            })
+    <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 space-y-6">
+        
+        <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <div class="flex items-center space-x-3">
+                <img id="user-avatar" src="https://placehold.co/100x100/png?text=?" alt="Avatar" class="w-10 h-10 rounded-full border border-purple-500">
+                <div>
+                    <div id="user-name" class="font-bold text-sm text-purple-400">Загрузка...</div>
+                    <div id="user-fid" class="text-xs text-gray-500">FID: --</div>
+                </div>
+            </div>
+            <div id="sync-status" class="text-[10px] bg-green-900/30 text-green-400 px-2 py-1 rounded border border-green-500/20 uppercase font-bold">
+                Connecting...
+            </div>
+        </div>
+
+        <div class="text-center py-4 bg-gradient-to-r from-purple-900 to-indigo-900 rounded-xl border border-purple-500/30">
+            <p class="text-xs uppercase tracking-wider text-purple-300 font-bold">Ваш баланс</p>
+            <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-300 mt-1">
+                $<span id="balance">0</span>
+            </h1>
+            <p class="text-xs text-gray-400 mt-1">Доход: +$<span id="income-rate">0</span>/сек</p>
+        </div>
+
+        <button id="click-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-4 rounded-xl text-lg uppercase tracking-wide shadow-lg shadow-amber-500/20 active:scale-95 transition-transform cursor-pointer">
+            ⚡ Майнить Вручную (+$1)
+        </button>
+
+        <div class="space-y-3">
+            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider">Магазин видеокарт</h3>
+            
+            <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <div>
+                    <h4 class="font-bold text-sm">GPU GTX 1060</h4>
+                    <p class="text-xs text-gray-400">Доход: +$1/сек</p>
+                    <p class="text-xs text-purple-400 font-medium">У вас: <span id="gpu1-count">0</span> шт.</p>
+                </div>
+                <button id="buy-gpu1" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg active:scale-95 transition-all">
+                    $<span id="gpu1-cost">10</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <div>
+                    <h4 class="font-bold text-sm">GPU RTX 4090</h4>
+                    <p class="text-xs text-gray-400">Доход: +$10/сек</p>
+                    <p class="text-xs text-purple-400 font-medium">У вас: <span id="gpu2-count">0</span> шт.</p>
+                </div>
+                <button id="buy-gpu2" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg active:scale-95 transition-all">
+                    $<span id="gpu2-cost">100</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Состояние игры
+        let playerState = {
+            fid: 0,
+            balance: 0,
+            gpu1: 0,
+            gpu2: 0,
+            username: ""
+        };
+
+        const PRICES = { gpu1: 10, gpu2: 100 };
+        const INCOME = { gpu1: 1, gpu2: 10 };
+
+        // Элементы UI
+        const elAvatar = document.getElementById('user-avatar');
+        const elName = document.getElementById('user-name');
+        const elFid = document.getElementById('user-fid');
+        const elBalance = document.getElementById('balance');
+        const elIncomeRate = document.getElementById('income-rate');
+        const elGpu1Count = document.getElementById('gpu1-count');
+        const elGpu1Cost = document.getElementById('gpu1-cost');
+        const elGpu2Count = document.getElementById('gpu2-count');
+        const elGpu2Cost = document.getElementById('gpu2-cost');
+        const elStatus = document.getElementById('sync-status');
+
+        // 1. Инициализация Frame SDK
+        async function initFrame() {
+            try {
+                const context = await window.farcaster.FrameSDK.context;
+                
+                if (context && context.user) {
+                    const user = context.user;
+                    elName.innerText = user.username || `User #${user.fid}`;
+                    elFid.innerText = `FID: ${user.fid}`;
+                    if (user.pfpUrl) elAvatar.src = user.pfpUrl;
+                    
+                    playerState.fid = user.fid;
+                    playerState.username = user.username;
+
+                    elStatus.innerText = "Syncing...";
+                    await syncDataFromCloud(user.fid);
+                } else {
+                    setupDemoUser();
+                }
+
+                // Сообщаем Farcaster, что мы готовы
+                window.farcaster.FrameSDK.actions.ready();
+            } catch (error) {
+                console.error("SDK Error:", error);
+                setupDemoUser();
+            }
+
+            // Запуск таймеров
+            setInterval(gameTick, 1000); // Майнинг раз в сек.
+            setInterval(saveToCloud, 20000); // Автосохранение раз в 20 сек.
+            updateUI();
+        }
+
+        function setupDemoUser() {
+            elName.innerText = "Demo Crypto Guy";
+            elFid.innerText = "FID: Offline";
+            playerState.fid = 999999;
+            elStatus.innerText = "Local Mode";
+        }
+
+        // 2. Синхронизация с облаком (через Vercel API)
+        async function syncDataFromCloud(fid) {
+            try {
+                const response = await fetch('/api/user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fid, method: 'GET' })
+                });
+                const data = await response.json();
+                
+                // Переносим данные из БД в игру
+                playerState.balance = data.balance || 0;
+                playerState.gpu1 = data.gpu1_count || 0;
+                playerState.gpu2 = data.gpu2_count || 0;
+                
+                elStatus.innerText = "Cloud Sync";
+                updateUI();
+            } catch (e) {
+                console.error("Sync Error:", e);
+                elStatus.innerText = "Offline Mode";
+            }
+        }
+
+        // 3. Сохранение в облако (через Vercel API)
+        async function saveToCloud() {
+            if (playerState.fid === 999999) return;
+            try {
+                await fetch('/api/user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        fid: playerState.fid, 
+                        method: 'POST', 
+                        data: {
+                            balance: playerState.balance,
+                            gpu1: playerState.gpu1,
+                            gpu2: playerState.gpu2
+                        } 
+                    })
+                });
+                console.log("Progress saved to Cloud");
+            } catch (e) { 
+                console.error("Save failed:", e); 
+            }
+        }
+
+        // 4. Логика игры
+        function getIncomeRate() {
+            return (playerState.gpu1 * INCOME.gpu1) + (playerState.gpu2 * INCOME.gpu2);
+        }
+
+        function updateUI() {
+            elBalance.innerText = Math.floor(playerState.balance);
+            elIncomeRate.innerText = getIncomeRate();
+            
+            const cost1 = Math.floor(PRICES.gpu1 * Math.pow(1.15, playerState.gpu1));
+            const cost2 = Math.floor(PRICES.gpu2 * Math.pow(1.15, playerState.gpu2));
+
+            elGpu1Count.innerText = playerState.gpu1;
+            elGpu1Cost.innerText = cost1;
+            elGpu2Count.innerText = playerState.gpu2;
+            elGpu2Cost.innerText = cost2;
+        }
+
+        function gameTick() {
+            playerState.balance += getIncomeRate();
+            updateUI();
+        }
+
+        // Обработчики событий
+        document.getElementById('click-btn').addEventListener('click', () => {
+            playerState.balance += 1;
+            updateUI();
         });
-        console.log("Saved via Vercel");
-    } catch (e) { console.error("Cloud save failed"); }
-}
+
+        document.getElementById('buy-gpu1').addEventListener('click', () => {
+            const price = Math.floor(PRICES.gpu1 * Math.pow(1.15, playerState.gpu1));
+            if (playerState.balance >= price) {
+                playerState.balance -= price;
+                playerState.gpu1++;
+                updateUI();
+                saveToCloud();
+            }
+        });
+
+        document.getElementById('buy-gpu2').addEventListener('click', () => {
+            const price = Math.floor(PRICES.gpu2 * Math.pow(1.15, playerState.gpu2));
+            if (playerState.balance >= price) {
+                playerState.balance -= price;
+                playerState.gpu2++;
+                updateUI();
+                saveToCloud();
+            }
+        });
+
+        // Старт
+        initFrame();
+    </script>
+</body>
+</html>
